@@ -27,10 +27,10 @@ export function Root() {
 | Grup | |
 |---|---|
 | Cam | `Glass`, `useRefraction`, `Ambient` |
-| Temel | `Button`, `IconButton`, `Input`, `Textarea`, `Field`, `Checkbox`, `Switch`, `Slider`, `Segmented`, `Pill`, `Kbd`, `Avatar`, `AvatarStack`, `Spinner` |
+| Temel | `Button`, `ActionButton`, `IconButton`, `ButtonGroup`, `Input`, `Textarea`, `Field`, `Select`, `Checkbox`, `Switch`, `Slider`, `SlideToConfirm`, `Segmented`, `Pill`, `Kbd`, `Avatar`, `AvatarStack`, `Spinner` |
 | Katmanlar | `Dialog`, `Confirm`, `Sheet`, `Popover`, `Menu`, `Tooltip`, `Toaster` + `toast()` |
 | Navigasyon | `TabBar`, `Toolbar`, `Tabs`, `CommandPalette` |
-| İçerik | `Card`, `List`, `Row`, `Empty`, `Skeleton`, `SkeletonText`, `Progress`, `ProgressRing` |
+| İçerik | `Card`, `List`, `Row`, `Empty`, `Skeleton`, `SkeletonText`, `Progress`, `ProgressRing`, `Accordion`, `Counter` |
 
 Canlı örnekler ve kodları demo sitesinde: `apps/site`. Tüm API, tarifler ve tasarım kuralları: [SKILL.md](./SKILL.md) (pakete dahil; AI ajanları `node_modules/@noirlang/components/SKILL.md` üzerinden okuyabilir).
 

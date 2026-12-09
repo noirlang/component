@@ -225,9 +225,6 @@
     background: var(--nc-accent);
     border-color: var(--nc-accent);
   }
-  .nc-check:active {
-    transform: scale(0.88);
-  }
   .nc-check svg {
     width: 13px;
     height: 13px;
@@ -281,7 +278,7 @@
     width: calc(var(--t) + var(--stretch));
     height: var(--t);
     border-radius: 999px;
-    background: #fff;
+    background: var(--nc-thumb);
     box-shadow:
       0 2px 6px rgb(0 0 0 / 0.22),
       0 0 0 0.5px rgb(0 0 0 / 0.05);
@@ -292,10 +289,24 @@
       box-shadow 0.2s;
   }
   .nc-switch[aria-checked='true'] .nc-switch-thumb {
+    background: var(--nc-thumb-on);
     transform: translateX(calc(var(--w) - var(--t) - var(--stretch) - 4px));
   }
   .nc-switch:active {
     --stretch: 8px;
+  }
+  /* Dragged (Switch.tsx): the thumb follows the finger (--nc-pos 0…1) and the track fills with it. */
+  .nc-switch,
+  .nc-segmented {
+    touch-action: pan-y;
+  }
+  .nc-switch[data-drag] {
+    background: color-mix(in oklab, var(--nc-accent) calc(var(--nc-pos, 0) * 100%), var(--nc-muted));
+    transition: none;
+  }
+  .nc-switch[data-drag] .nc-switch-thumb {
+    transform: translateX(calc((var(--w) - var(--t) - var(--stretch) - 4px) * var(--nc-pos, 0)));
+    transition-property: width, background-color, box-shadow;
   }
   .nc-switch:active .nc-switch-thumb {
     background: rgb(255 255 255 / 0.72);
@@ -336,7 +347,7 @@
     height: 20px;
     margin-top: -7px;
     border-radius: 999px;
-    background: #fff;
+    background: var(--nc-thumb);
     box-shadow:
       0 2px 6px rgb(0 0 0 / 0.25),
       0 0 0 0.5px rgb(0 0 0 / 0.06);
@@ -349,7 +360,7 @@
     height: 20px;
     border: 0;
     border-radius: 999px;
-    background: #fff;
+    background: var(--nc-thumb);
     box-shadow:
       0 2px 6px rgb(0 0 0 / 0.25),
       0 0 0 0.5px rgb(0 0 0 / 0.06);
@@ -409,8 +420,17 @@
   .nc-segment[aria-checked='true'] {
     color: var(--nc-bright);
   }
+  /* While the selection is dragged, the segment it hovers takes the selected look. */
+  .nc-segment[data-preview] {
+    color: var(--nc-bright);
+  }
+  .nc-segmented:has([data-preview]) .nc-segment[aria-checked='true']:not([data-preview]) {
+    color: var(--nc-dim);
+  }
+  /* Every pill sits under every label, so a sliding pill never covers the label it passes. */
   .nc-segment-pill {
     position: absolute;
+    z-index: 0;
     inset: 0;
     border-radius: inherit;
     background: var(--nc-raised);
@@ -424,6 +444,7 @@
   }
   .nc-segment-label {
     position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -487,5 +508,427 @@
   .nc-avatar-more {
     color: var(--nc-dim);
     background: var(--nc-raised);
+  }
+
+  /* Segmented, lens variant: the selection is a clear drop instead of a raised tile. */
+  .nc-segmented[data-lens] .nc-segment-pill,
+  [data-theme='light'] .nc-segmented[data-lens] .nc-segment-pill {
+    background: color-mix(in oklab, var(--nc-bright) 8%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--nc-glass-hi),
+      inset 0 -1px 0 var(--nc-glass-edge),
+      0 0 0 1px var(--nc-glass-border),
+      0 4px 14px -6px var(--nc-glass-shadow);
+    backdrop-filter: blur(2px) saturate(160%);
+  }
+
+  /* Input, clearable */
+  .nc-input-wrap {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+  .nc-input[data-clearable] {
+    padding-right: 36px;
+  }
+  .nc-input-clear {
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--nc-dim) 30%, transparent);
+    color: var(--nc-bright);
+  }
+  .nc-input-clear:hover {
+    background: color-mix(in oklab, var(--nc-dim) 45%, transparent);
+  }
+
+  /* Select (the button; its list is in overlays.css) */
+  .nc-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--nc-line);
+    border-radius: var(--nc-r-md);
+    background: var(--nc-sunk);
+    color: var(--nc-bright);
+    font-size: 14px;
+    text-align: left;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.2s,
+      transform 0.3s var(--nc-ease-spring);
+  }
+  .nc-select[data-size='sm'] {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+    border-radius: var(--nc-r-sm);
+  }
+  .nc-select:hover {
+    border-color: var(--nc-muted);
+  }
+  .nc-select[data-open] {
+    border-color: var(--nc-focus);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--nc-focus) 18%, transparent);
+  }
+  .nc-select:active {
+    transform: scale(0.98);
+    transition-duration: 0.08s;
+  }
+  .nc-select:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .nc-select-value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nc-select-placeholder {
+    color: color-mix(in oklab, var(--nc-dim) 75%, transparent);
+  }
+  .nc-select-chevron {
+    flex-shrink: 0;
+    color: var(--nc-dim);
+    transform: rotate(90deg);
+    transition: transform 0.35s var(--nc-ease-spring);
+  }
+  .nc-select[data-open] .nc-select-chevron {
+    transform: rotate(-90deg);
+  }
+
+  /* ButtonGroup */
+  .nc-bgroup {
+    --h: 40px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--nc-line);
+    border-radius: 999px;
+    background: var(--nc-sunk);
+    transition: scale 0.4s var(--nc-ease-spring);
+  }
+  .nc-bgroup.nc-glass {
+    border-color: var(--nc-glass-border);
+  }
+  /* One piece of glass: the whole pane swells a little under the pointer. */
+  .nc-bgroup.nc-glass:hover {
+    scale: 1.03;
+  }
+  .nc-bgroup[data-orientation='vertical'] {
+    flex-direction: column;
+  }
+  .nc-bgroup[data-size='sm'] {
+    --h: 32px;
+  }
+  .nc-bgroup[data-size='lg'] {
+    --h: 48px;
+  }
+  .nc-bgroup-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(var(--h) - 8px);
+    min-width: calc(var(--h) - 8px);
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--nc-bright);
+    font-size: 14px;
+    font-weight: 550;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      transform 0.3s var(--nc-ease-spring);
+  }
+  .nc-bgroup-item[data-reveal] {
+    padding: 0 calc((var(--h) - 26px) / 2);
+  }
+  .nc-bgroup-item:hover,
+  .nc-bgroup-item[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--nc-bright) 10%, transparent);
+  }
+  .nc-bgroup-item:active {
+    transform: scale(0.94);
+    transition-duration: 0.08s;
+  }
+  .nc-bgroup-item:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  /* The word beside an icon-only item grows from a 0fr grid column, so nothing is measured. */
+  .nc-bgroup-reveal {
+    display: grid;
+    grid-template-columns: 0fr;
+    transition: grid-template-columns 0.32s var(--nc-ease-spring);
+  }
+  .nc-bgroup-reveal > span {
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      padding 0.32s var(--nc-ease-spring);
+  }
+  .nc-bgroup-item:is(:hover, :focus-visible) .nc-bgroup-reveal {
+    grid-template-columns: 1fr;
+  }
+  .nc-bgroup-item:is(:hover, :focus-visible) .nc-bgroup-reveal > span {
+    padding: 0 2px 0 6px;
+    opacity: 1;
+  }
+  .nc-bgroup-sep {
+    align-self: stretch;
+    width: 1px;
+    margin: 6px 3px;
+    background: var(--nc-line);
+  }
+  .nc-bgroup.nc-glass .nc-bgroup-sep {
+    background: var(--nc-glass-border);
+  }
+  .nc-bgroup[data-orientation='vertical'] .nc-bgroup-sep {
+    width: auto;
+    height: 1px;
+    margin: 3px 6px;
+  }
+
+  /* ActionButton: a body and a separate drop for the icon; they flow together while it works. */
+  .nc-action {
+    --h: 40px;
+    --gap: 6px;
+    --fill: var(--nc-accent);
+    --ink: var(--nc-on-accent);
+    position: relative;
+    display: inline-grid;
+    height: var(--h);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 560;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      color 0.3s,
+      transform 0.3s var(--nc-ease-spring);
+  }
+  .nc-action[data-size='sm'] {
+    --h: 32px;
+    font-size: 13px;
+  }
+  .nc-action[data-size='lg'] {
+    --h: 48px;
+    font-size: 15px;
+  }
+  .nc-action[data-tone='secondary'] {
+    --fill: var(--nc-raised);
+    --ink: var(--nc-bright);
+  }
+  .nc-action[data-tone='glass'] {
+    --fill: var(--nc-glass-bg);
+    --ink: var(--nc-bright);
+  }
+  .nc-action[data-state='success'] {
+    --fill: var(--nc-green);
+    --ink: #fff;
+  }
+  .nc-action[data-state='error'] {
+    --fill: var(--nc-red);
+    --ink: #fff;
+  }
+  .nc-action:active:not([aria-disabled]) {
+    transform: scale(0.97);
+    transition-duration: 0.08s;
+  }
+  .nc-action:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .nc-action[aria-busy] {
+    cursor: progress;
+  }
+  .nc-action-layer {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap);
+  }
+  .nc-action-filter {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .nc-action-body,
+  .nc-action-drop {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    height: var(--h);
+    border-radius: 999px;
+  }
+  .nc-action-body {
+    padding: 0 calc(var(--h) * 0.42);
+  }
+  .nc-action-drop {
+    width: var(--h);
+  }
+  /* Working: the drop moves into the body. The goo filter turns the overlap into one shape. */
+  .nc-action[data-merged] .nc-action-drop {
+    margin-left: calc(var(--h) * -0.55 - var(--gap));
+  }
+  .nc-action[data-merged] .nc-action-body {
+    padding-right: calc(var(--h) * 0.68);
+  }
+  .nc-action-goo :is(.nc-action-body, .nc-action-drop) {
+    background: var(--fill);
+    transition: background-color 0.3s;
+  }
+  .nc-action-ghost {
+    visibility: hidden;
+  }
+  .nc-action[data-tone='glass'] .nc-action-layer :is(.nc-action-body, .nc-action-drop) {
+    border: 1px solid var(--nc-glass-border);
+    background: var(--fill);
+    box-shadow:
+      inset 0 1px 0 var(--nc-glass-hi),
+      0 6px 18px -10px var(--nc-glass-shadow);
+    backdrop-filter: blur(14px) saturate(170%);
+  }
+  .nc-action-label,
+  .nc-action-mark {
+    grid-area: 1 / 1;
+    display: inline-flex;
+  }
+  /* Glass has no goo layer, so its two shapes meet with flat sides instead of overlapping. */
+  .nc-action[data-tone='glass'][data-merged] .nc-action-drop {
+    margin-left: calc(-1px - var(--gap));
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .nc-action[data-tone='glass'][data-merged] .nc-action-body {
+    padding-right: calc(var(--h) * 0.2);
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  /* SlideToConfirm */
+  .nc-slide {
+    --h: 52px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 360px;
+    height: var(--h);
+    padding: 4px;
+    border: 1px solid var(--nc-line);
+    border-radius: 999px;
+    background: var(--nc-sunk);
+    overflow: hidden;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .nc-slide[data-size='lg'] {
+    --h: 64px;
+  }
+  .nc-slide[data-disabled] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .nc-slide-fill {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    border-radius: 999px;
+    background: var(--nc-accent);
+  }
+  .nc-slide[data-state='success'] .nc-slide-fill {
+    background: var(--nc-green);
+  }
+  .nc-slide[data-state='error'] .nc-slide-fill {
+    background: transparent;
+  }
+  .nc-slide-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0 calc(var(--h) + 8px);
+    color: var(--nc-dim);
+    font-size: 14px;
+    font-weight: 550;
+    pointer-events: none;
+  }
+  .nc-slide:is([data-state='pending'], [data-state='success']) .nc-slide-label {
+    color: var(--nc-on-accent);
+  }
+  .nc-slide[data-state='error'] .nc-slide-label {
+    color: var(--nc-red);
+  }
+  .nc-slide-thumb {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: calc(var(--h) - 10px);
+    height: calc(var(--h) - 10px);
+    border-radius: 999px;
+    background: var(--nc-thumb-on);
+    color: var(--nc-bright);
+    box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.35);
+    cursor: grab;
+    touch-action: none;
+    transition:
+      background-color 0.2s,
+      scale 0.35s var(--nc-ease-spring);
+  }
+  /* Held: the thumb turns to clear glass and swells, bending the fill under it. */
+  .nc-slide-thumb.nc-glass {
+    background: var(--nc-glass-clear);
+    color: var(--nc-bright);
+    scale: 1.14 1.08;
+    cursor: grabbing;
+  }
+
+  /* WebGL lens (glass/lens.ts). While it draws, the host has data-lens-live and the canvas paints these parts. */
+  /* visibility, not opacity: Motion writes an inline opacity on shared-layout elements. */
+  .nc-switch[data-lens-live] .nc-switch-thumb,
+  .nc-segmented[data-lens-live] .nc-segment-pill {
+    visibility: hidden;
+  }
+  .nc-slider[data-lens-live]::-webkit-slider-thumb {
+    background: transparent;
+    box-shadow: none;
+    transition: none;
+  }
+  .nc-segmented[data-lens] {
+    position: relative;
+  }
+  .nc-slide[data-lens-live] .nc-slide-thumb {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* While a jelly press runs, JS owns transform: a CSS transition on it would only drag behind. */
+  :is(.nc-btn, .nc-icon-btn, .nc-bgroup)[data-jelly-live] {
+    transition-property: background-color, border-color, color, filter, scale;
   }
 }

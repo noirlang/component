@@ -64,7 +64,7 @@ Bu kuralları bozan bir arayüz kurma; kütüphane bunlara göre tasarlandı.
 2. **Cam üstüne cam koyma.** Glass içine `<Glass>` ya da `tone="glass"` buton koyma; içerde normal (`quiet`, `secondary`) kontroller kullan.
 3. **Camın bükecek bir şeyi olsun.** Düz tek renkli zeminde cam görünmez. Sayfaya `<Ambient />` (yavaş renk alanı) ekle ya da camı görsellerin/içeriğin üstünde gezdir.
 4. **Tek vurgu rengi.** Varsayılan `--nc-accent` yeşil. Değiştirmek için `:root { --nc-accent: var(--nc-cyan) }`. Pill/Row tonları durum anlatmak için, süs için değil.
-5. **Hareketi çoğaltma.** Componentlerin kendi animasyonları yeter. Ekleyeceksen `spring.snappy | smooth | soft` kullan ve yalnızca durum değişimlerini canlandır.
+5. **Hareketi çoğaltma.** Componentlerin kendi animasyonları yeter. Ekleyeceksen `spring.snappy | smooth | soft | bouncy` kullan ve yalnızca durum değişimlerini canlandır.
 6. Sabit metinleri yerelleştir: `closeLabel`, `cancelLabel`, `confirmLabel`, `placeholder`, `empty` prop'ları (varsayılanlar İngilizce).
 
 ## 3. API
@@ -79,11 +79,11 @@ Tüm `onChange` callback'leri **değeri** verir, event'i değil: `onChange={setO
 | `useRefraction(ref, opts?)` | Kendi elemanına kırılma ekler. `opts`: `enabled`, `bezel` (18), `strength` (22), `blur` (6), `saturate` (1.7). Elemanın `nc-glass` sınıfı ve bir `border-radius`'u olmalı. |
 | `refractionSupported` | Tarayıcı kırılmayı çizebiliyor mu (Chromium). |
 | `useReducedTransparency()` | Kullanıcı saydamlığı azalttıysa `true`. |
-| `NoirProvider` | `defaultTheme?: 'dark' \| 'light' \| 'system'`, `storageKey?`. |
+| `NoirProvider` | `defaultTheme?: 'dark' \| 'light' \| 'system'`, `storageKey?`, `themeTransition?` (varsayılan `true`: yeni tema son dokunulan noktadan daire olarak açılır; View Transitions yoksa ya da reduced-motion açıksa düz değişir). |
 | `useTheme()` | `{ theme, resolved, setTheme }`. |
 | `Ambient` | Sabit renk alanı. `contained` ile en yakın `position: relative` ebeveyni doldurur. |
-| `spring`, `cx` | Hareket sabitleri ve sınıf birleştirici. |
-| `IconX`, `IconCheck`, `IconAlert`, `IconInfo`, `IconSearch`, `IconChevron` | Paketin kendi küçük ikonları (`size`). Geri kalanı için kendi ikon setini kullan. |
+| `spring`, `cx` | Hareket sabitleri (`snappy`, `smooth`, `soft`, `bouncy`) ve sınıf birleştirici. |
+| `IconX`, `IconCheck`, `IconAlert`, `IconInfo`, `IconSearch`, `IconChevron`, `IconArrow` | Paketin kendi küçük ikonları (`size`). Geri kalanı için kendi ikon setini kullan. |
 
 ### Temel
 
@@ -91,12 +91,17 @@ Tüm `onChange` callback'leri **değeri** verir, event'i değil: `onChange={setO
 |---|---|
 | `Button` | `tone?: 'primary' \| 'secondary' \| 'quiet' \| 'danger' \| 'glass'` (varsayılan `secondary`), `size?: 'sm' \| 'md' \| 'lg'`, `busy?` (spinner + disabled). `type` varsayılanı `button`. Ref iletir. |
 | `IconButton` | `label` **zorunlu** (aria-label + title), `tone?: 'quiet' \| 'secondary' \| 'glass'`, `size?`. Çocuk olarak tek ikon. |
-| `Input`, `Textarea` | Native attribute'lar; ref iletir. `Textarea` `rows` varsayılanı 3. |
-| `Field` | `label`, `hint?`, `error?` (kırmızı çerçeve + `role="alert"`), `children` (kontrol). Kontrolü label sarar, `id` gerekmez. |
+| `ActionButton` | `children` (bekleme etiketi + erişilebilir ad), `onAction` (promise döndür; bekler, sonra başarı ya da hata gösterir), `onActionError?(err)`, `pendingLabel?` (`'Working…'`), `successLabel?` (`'Done'`), `errorLabel?` (`'Failed, try again'`, bir sonraki basışa kadar kalır), `resetAfter?` (2000 ms; 0 başarıda kalır), `icon?` (ok), `tone?: 'primary' \| 'secondary' \| 'glass'` (`primary`), `size?`. `onClick` değil `onAction`. Ref iletir. |
+| `ButtonGroup` | `label` **zorunlu** (`role="toolbar"`), `children` (`ButtonGroupItem`, `ButtonGroupSeparator`), `orientation?: 'horizontal' \| 'vertical'`, `glass?` (tek cam yüzey, üzerine gelince bütün olarak şişer; yalnızca içeriğin üstünde yüzerken), `size?`. Tab bir kez girer, oklar/Home/End gezinir. |
+| `ButtonGroupItem` | Buton attribute'ları; seçili durum için `aria-pressed`. `reveal?`: yalnızca ikonlu öğede üzerine gelince/odakta yanında açılan kelime, aynı zamanda erişilebilir ad. Ref iletir. |
+| `Input`, `Textarea` | Native attribute'lar; ref iletir. `Textarea` `rows` varsayılanı 3. `Input` için `clearable?` (metin varken temizleme düğmesi; kontrollü input'ta `onChange` normal yazmadaki gibi tetiklenir) ve `clearLabel?` (`'Clear'`). |
+| `Field` | `label`, `hint?`, `error?` (kırmızı çerçeve + `role="alert"`), `children` (kontrol), `shake?` (varsayılan `true`: hata belirince kontrol kısa sallanır; reduced-motion'da sallanmaz). Kontrolü label sarar, `id` gerekmez. |
+| `Select` | `options: { value, label, disabled? }[]`, `value` (`null` = seçim yok), `onChange(value)`, `label` **zorunlu**, `placeholder?` (`'Select…'`), `name?` (form için gizli input), `disabled?`, `size?: 'sm' \| 'md'`. Cam liste düğmeden açılır; oklar, Home/End, harfle atlama (aksan duyarsız), Enter, Escape. Ref düğmeye gider. |
 | `Checkbox` | `checked`, `onChange(bool)`, görünür etiket için `children` ya da yalnızca `label`, `disabled?`. |
-| `Switch` | `Checkbox` ile aynı. Etiket solda, anahtar sağda durur. |
-| `Slider` | `value`, `onChange(number)`, `label` **zorunlu**, `min` (0), `max` (100), `step` (1). |
-| `Segmented` | `options: { value, label, title? }[]`, `value`, `onChange`, `label` **zorunlu**, `size?: 'sm' \| 'md'`. 2–5 seçenek için. |
+| `Switch` | `Checkbox` ile aynı. Etiket solda, anahtar sağda durur. `lens?` (varsayılan `true`): WebGL2 varsa topuz basılıyken ve yolda gerçek cam merceğe döner; `false` CSS topuzunu bırakır. Topuz sürüklenebilir; bırakılınca yakın tarafa oturur. |
+| `Slider` | `value`, `onChange(number)`, `label` **zorunlu**, `min` (0), `max` (100), `step` (1), `lens?` (varsayılan `true`: sürüklerken topuz izi büyüten, hızla uzayan cam merceğe açılır). |
+| `SlideToConfirm` | `children` (ipucu + erişilebilir ad), `onConfirm` (promise döndürebilir), `onConfirmError?`, `pendingLabel?`, `successLabel?`, `errorLabel?`, `threshold?` (0.9), `resetAfter?` (0 = onaylı kalır), `disabled?`, `size?: 'md' \| 'lg'`. Sürükle, fırlat ya da klavye: oklar adım, End/Enter onaylar, Home sıfırlar. Kazara olmaması gereken işler için. |
+| `Segmented` | `options: { value, label, title? }[]`, `value`, `onChange`, `label` **zorunlu**, `size?: 'sm' \| 'md'`, `lens?` (seçim opak karo yerine cam mercek olur; WebGL2 varsa kayarken geçtiği etiketleri büyütür. Yalnızca düz metin etiketlerde). Seçili parça sürüklenip başka parçaya bırakılabilir. 2–5 seçenek için. |
 | `Pill` | `tone?: Tone` (`green \| cyan \| magenta \| orange \| yellow \| red \| dim \| accent`, varsayılan `dim`). |
 | `Kbd` | `<Kbd>⌘</Kbd><Kbd>K</Kbd>` |
 | `Avatar` | `name`, `src?`, `size?` (32). Görsel yoksa baş harfler, renk addan türetilir. |
@@ -110,17 +115,17 @@ Tüm `onChange` callback'leri **değeri** verir, event'i değil: `onChange={setO
 | `Dialog` | `open`, `onClose`, `title`, `description?`, `children?`, `footer?` (sağa hizalı butonlar), `size?: 'sm' \| 'md' \| 'lg'`, `closeLabel?`. Odak tuzağı, Escape, scroll kilidi, odak iadesi hazır. İlk input'a ya da `data-autofocus` taşıyan elemana odaklanır. |
 | `Confirm` | `open`, `onClose`, `onConfirm`, `title`, `children` (açıklama), `confirmLabel?`, `cancelLabel?`, `danger?`, `busy?`. |
 | `Sheet` | `open`, `onClose`, `label` (zorunlu, başlık da olur), `title?`, `children`, `side?: 'bottom' \| 'right'` (varsayılan `bottom`; tutamaktan aşağı çekince kapanır), `closeLabel?`. |
-| `Popover` | `open`, `onClose`, `anchor` (ref), `align?: 'start' \| 'end'`, `children`. Portal içinde açılır, aşağıda yer yoksa yukarı açılır; dışarı tıklama ve Escape kapatır. |
+| `Popover` | `open`, `onClose`, `anchor` (ref), `align?: 'start' \| 'end'`, `children`. Portal içinde açılır, aşağıda yer yoksa yukarı açılır; dışarı tıklama ve Escape kapatır. `anchor`'ın şeklinden büyüyerek açılır, kapanınca ona döner (Menu ve Select de). |
 | `Menu` | `trigger` (tek bir React elemanı, **ref iletmeli**), `items: (MenuItem \| 'separator')[]`, `align?`, `label?`. `MenuItem`: `label`, `onSelect?`, `icon?`, `hint?`, `danger?`, `disabled?`. Açık/kapalı durumunu kendisi tutar. |
 | `Tooltip` | `content`, `children` (tek, odaklanabilir eleman), `delay?` (350ms). Klavye odağında hemen açılır. |
 | `Toaster` | Bir kez mount et. `position?: 'bottom-right' \| 'bottom' \| 'top'`, `closeLabel?`. |
-| `toast()` | `toast('Kaydedildi')` (başarılı), `toast.error(title, body?)`, `toast({ title, body?, tone?: 'success' \| 'error' \| 'info', action?: { label, onClick }, duration? })` → id; `toast.dismiss(id)`. En fazla 4 toast; kaydırınca kapanır, üzerine gelince süre durur. |
+| `toast()` | `toast('Kaydedildi')` (başarılı), `toast.error(title, body?)`, `toast({ title, body?, tone?: 'success' \| 'error' \| 'info', action?: { label, onClick }, duration? })` → id; `toast.dismiss(id)`. Ayrıca `toast.success` / `toast.info(title, body?)`, `toast.loading(title)` (kendiliğinden kapanmaz), `toast.update(id, { title?, body?, tone? })`, `toast.promise(p, { loading, success, error })` (aynı toast bekler, sonra sonucu gösterir; `success`/`error` fonksiyon da olabilir; `p`'yi döndürür). En fazla 4 toast; kaydırınca kapanır, üzerine gelince süre durur. |
 
 ### Navigasyon
 
 | Component | Props |
 |---|---|
-| `TabBar` | `items: { value, label, icon }[]` (en fazla 5), `value`, `onChange`, `compact?` (etiketleri katlar), `label?`. **Kendini konumlamaz**: sabit alt çubuk için bir sarmalayıcıya koy (bkz. tarif 4.1). |
+| `TabBar` | `items: { value, label, icon }[]` (en fazla 5), `value`, `onChange`, `compact?` (etiketleri katlar), `label?`. Basılı tutup sürükleyince balon parmağı izler, bırakılan sekme seçilir. **Kendini konumlamaz**: sabit alt çubuk için bir sarmalayıcıya koy (bkz. tarif 4.1). |
 | `Toolbar` | `leading?`, `title?`, `trailing?`, `sticky?` (üstte yüzer, içerik altından kayar) + `header` attribute'ları (`className`, `style`…). |
 | `Tabs` | `items: { value, label, content }[]`, kontrollü (`value` + `onChange`) ya da `defaultValue`, `label?`. |
 | `CommandPalette` | `open`, `onClose`, `commands: Command[]`, `placeholder?`, `empty?`. `Command`: `id`, `label`, `onSelect`, `group?`, `hint?`, `icon?`, `keywords?` (aramaya eklenir). ⌘K kısayolunu sen bağlarsın. Arama aksan duyarsız, Türkçe uyumlu. |
@@ -136,6 +141,8 @@ Tüm `onChange` callback'leri **değeri** verir, event'i değil: `onChange={setO
 | `Skeleton` | `width?`, `height?` (14), `radius?`, `circle?`. `SkeletonText`: `lines?` (3). |
 | `Progress` | `value?` (0–1; verilmezse belirsiz), `label` **zorunlu**. |
 | `ProgressRing` | `value` (0–1), `label`, `size?` (40), `stroke?` (4). |
+| `Counter` | `value` (sayı), `format?(n) => string` (varsayılan sayfa dilinin gruplaması) + span attribute'ları. Rakamlar yeni değere yuvarlanır; ekran okuyucu düz metni okur. Ref iletir. |
+| `Accordion` | `items: { value, title, content, disabled? }[]`, kontrollü (`value: string[]` + `onChange`) ya da `defaultValue`, `multiple?`. Kapalı satır hap, açık olan karta döner; oklar/Home/End başlıklar arasında gezinir. |
 
 ## 4. Tarifler
 
@@ -224,7 +231,9 @@ Yarıçapı mutlaka ver: kırılma haritası `border-radius`'a göre çizilir.
 
 ## 5. Tema ve özelleştirme
 
-- Token'lar `--nc-` önekli: `bg`, `sunk`, `raised`, `surface`, `fg`, `bright`, `dim`, `muted`, `line`, `green`, `cyan`, `red`, `magenta`, `orange`, `yellow`, `accent`, `on-accent`, `focus`, `scrim`, `glass-bg`, `glass-strong`, `glass-clear`, `glass-border`, `glass-hi`, `glass-edge`, `glass-shadow`, `r-sm…r-2xl`, `ease-out`, `ease-spring`.
+- Palet siyah-beyaz: koyu tema rgb(30,30,30) üstüne beyaz, açık tema krem üstüne siyah; vurgu da monokrom. Renkli tokenlar yalnızca durum için.
+- Fontlar token: `--nc-font-sans` (Geist), `--nc-font-display` (Cal Sans; Dialog/Sheet/Card/Empty/Toolbar başlıkları), `--nc-font-mono` (Geist Mono). Paket fontu yüklemez: `bun add @fontsource-variable/geist @fontsource-variable/geist-mono @fontsource/cal-sans` ve import et, gövdeye `font-family: var(--nc-font-sans)` ver. Yüklenmezse sistem fontuna düşer.
+- Token'lar `--nc-` önekli: `bg`, `sunk`, `raised`, `surface`, `fg`, `bright`, `dim`, `muted`, `line`, `green`, `cyan`, `red`, `magenta`, `orange`, `yellow`, `accent`, `on-accent`, `thumb`, `thumb-on`, `ambient-1…4`, `font-sans`, `font-display`, `font-mono`, `focus`, `scrim`, `glass-bg`, `glass-strong`, `glass-clear`, `glass-border`, `glass-hi`, `glass-edge`, `glass-shadow`, `r-sm…r-2xl`, `ease-out`, `ease-spring`.
 - Katmansız CSS ile ezilir: `:root { --nc-accent: #7aa2f7 }`. Temaya özel ezmek için `[data-theme='light'] { … }`.
 - `data-theme="light"` herhangi bir elemana konabilir; o alt ağaç açık temayla çizilir.
 - Tek bir componenti değiştirmek için `className` ver ve `.nc-*` sınıflarını kendi CSS'inde hedefle. Katman sırası sayesinde senin kuralın kazanır.

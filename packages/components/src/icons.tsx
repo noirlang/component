@@ -47,3 +47,8 @@ export const IconChevron = (p: P) => (
     <path d="m9 6 6 6-6 6" />
   </svg>
 )
+export const IconArrow = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+)

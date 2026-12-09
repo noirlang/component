@@ -1,4 +1,6 @@
-import { cloneElement, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode } from 'react'
+import { motion } from 'motion/react'
+import { cloneElement, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode } from 'react'
+import { spring } from './motion'
 import { Popover } from './Popover'
 
 export type MenuItem =
@@ -12,11 +14,14 @@ export function Menu({ trigger, items, align = 'start', label }: { trigger: Reac
   const [open, setOpen] = useState(false)
   const anchor = useRef<HTMLElement>(null)
   const list = useRef<HTMLDivElement>(null)
+  // One highlight glides between items. The pointer moves focus, as in native menus.
+  const [hl, setHl] = useState(-1)
+  const hid = useId()
 
   const entries = () => [...(list.current?.querySelectorAll<HTMLElement>('[role=menuitem]:not([disabled])') ?? [])]
 
   useEffect(() => {
-    if (!open) return
+    if (!open) return setHl(-1)
     const raf = requestAnimationFrame(() => entries()[0]?.focus())
     return () => cancelAnimationFrame(raf)
   }, [open])
@@ -61,12 +66,20 @@ export function Menu({ trigger, items, align = 'start', label }: { trigger: Reac
                 disabled={it.disabled}
                 data-danger={it.danger || undefined}
                 className="nc-menu-item"
+                style={{ '--i': i } as CSSProperties}
+                // Opened with a click, the first item takes focus without lighting up; keys and the pointer light it.
+                onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHl(i)}
+                onPointerMove={(e) => {
+                  setHl(i)
+                  if (document.activeElement !== e.currentTarget) e.currentTarget.focus()
+                }}
                 onClick={() => {
                   setOpen(false)
                   anchor.current?.focus()
                   it.onSelect?.()
                 }}
               >
+                {hl === i && <motion.span layoutId={hid} className="nc-menu-hl" transition={spring.snappy} aria-hidden />}
                 {it.icon && <span className="nc-menu-icon">{it.icon}</span>}
                 <span className="nc-grow">{it.label}</span>
                 {it.hint && <span className="nc-menu-hint">{it.hint}</span>}

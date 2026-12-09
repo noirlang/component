@@ -27,9 +27,13 @@ packages/components/src/
   styles/navigation.css  Navigasyon grubunun stilleri
   styles/content.css     İçerik grubunun stilleri
   glass/refraction.ts    useRefraction: displacement haritası + SVG backdrop filtresi
+  glass/lens.ts          useLens: WebGL2 mercek (kontrollerin topuz/seçim merceği), tek paylaşılan bağlam
   internal/modal.ts      useModal: odak tuzağı, Escape, scroll kilidi, odak iadesi, modal yığını
+  internal/morph.tsx     MorphPanel: yüzey kendisini açan kontrolün şeklinden büyür, kapanınca ona döner
+  internal/jelly.ts      useJelly: cam düğmeye basınca şişme, parmağı lastik gibi izleme, yaylanarak dönüş
+  internal/SwapText.tsx  metin değişince harf harf dönüşüm (ortak harfler yerinde kalıp kayar)
   internal/util.ts       cx, mergeRefs, vars, isBrowser
-  motion.ts              spring.snappy / smooth / soft, fade
+  motion.ts              spring.snappy / smooth / soft / bouncy, fade
   icons.tsx              paketin kendi kullandığı birkaç satır içi ikon
   <Component>.tsx        componentler (küçük akrabalar aynı dosyada: Button+IconButton, Dialog+Confirm…)
   index.ts               public API — yalnızca buradan export edilen şeyler pakettir
@@ -68,14 +72,24 @@ Site `https://component.noirlang.tr` adresinde yayınlanır; adres `seo.ts`'teki
 1. **CSS cam** (`glass.css`), her tarayıcıda: `blur(22px) saturate(180%)`, `inset 0 1px 0` parlak üst kenar, alt kenarda iç gölge, `::before` ile sol üst parıltı. `data-interactive` olunca parıltı imleci izler (`--nc-mx/--nc-my`, `trackSheen`).
 2. **Kırılma** (`useRefraction`), yalnızca Chromium: elemanın gerçek boyutu ve köşe yarıçapıyla bir displacement haritası çizilir, `feImage → feDisplacementMap` filtresi `backdrop-filter: url(#id)` olarak **inline** yazılır. ResizeObserver ile yeniden çizilir. Destek yoksa ya da `prefers-reduced-transparency` açıksa hiçbir şey yapmaz, 1. katman kalır.
 
+3. **Mercek** (`useLens`), WebGL2 olan her tarayıcıda, yalnızca kontrollerde (Switch, Slider, SlideToConfirm topuzu, `Segmented lens`). WebGL sayfayı göremez: kontrol altında kalanı (iz, dolgu, etiket metni) canlı DOM'dan okuyup bir 2D canvas'a boyar, shader onu yuvarlak bir cam dilimden gösterir (kenar bükülmesi, büyütme, renk ayrışması, kenar ışığı). Sadece basılıyken/hareket ederken çizer; çizerken host `data-lens-live` taşır ve CSS canvas'ın boyadığı parçaları `visibility`/saydam zeminle gizler (Motion satır içi `opacity` yazdığı için `opacity` değil). Durunca canvas kalkar, CSS görünümü döner; `prefers-reduced-motion` ya da `-transparency` açıksa hiç çalışmaz. Dinamik ölçü/renk tahmin etme: `getComputedStyle` ile oku.
+
 Kırılma ayarı componente göre: çubuklar `blur 3–5`, paneller `blur 10–14`; `strength` ve `bezel` eleman büyüdükçe artar. Overlay'ler `enabled: open` geçirir (panel yalnızca açıkken DOM'da).
 
 ### Hareket kuralları
 
-- Yalnızca üç spring (`motion.ts`): `snappy` basma ve küçük göstergeler, `smooth` menü/seçim/kayan göstergeler, `soft` büyük yüzeyler. Yeni süre/eğri uydurma.
-- Her animasyon bir durum değişimini anlatır: açılma, seçim, basma, ilerleme. Süs animasyonu, sürekli dönen/titreşen şey, konfeti yok.
-- Seçim göstergeleri `layoutId={useId()}` ile kayar (Segmented, Tabs, TabBar, palet vurgusu).
-- Basma geri bildirimi CSS ile: normal kontroller `:active` → `scale(.92–.97)`; cam kontroller tersine büyür (`1.04–1.08`), Switch topuzu uzar ve cama döner.
+- iPhone gibi bol ve canlı hareket istenir:
+  - Yüzeyler kendisini açan kontrolün şeklinden büyür, kapanınca ona geri erir (`MorphPanel`: Popover, Menu, Select, Dialog, CommandPalette). Panel kaynağın üstüne kaydırılıp onun kutusu ve köşesiyle kırpılır, kaydırma ve kırpma 0–1 arası **tek** bir spring değerine bağlıdır; içerik ölçeklenmez, yer açılınca belirir. Kısayolla açılan yüzeyin kaynağı yoktur, yerinde belirir.
+  - Cam düğmeler (`tone="glass"` Button/IconButton, `ButtonGroup glass`) basınca şişer, basılan noktada ışık yanar, sürüklenince parmağı lastik gibi izleyip esner, bırakınca yaylanır (`useJelly`).
+  - Değişen kısa metin harf harf dönüşür (`SwapText`: ActionButton, SlideToConfirm, toast başlığı); 28 karakterden uzunsa kelime olarak geçer.
+  - Seçim parmakla taşınır: Switch topuzu sürüklenir, Segmented'in seçili parçası ve TabBar balonu sürüklenip bırakıldığı yere oturur.
+  - Menü/Select/palette vurgusu satırdan satıra kayar; toast'lar Dynamic Island gibi küçük bir haptan açılır ve ona döner; satırlar sırayla gelir (`--i` + `nc-row-in`); rakamlar yuvarlanır; tema dokunulan noktadan dairesel açılır.
+- Dört spring (`motion.ts`): `snappy` basma ve küçük göstergeler, `smooth` menü/seçim/kayan göstergeler, `soft` büyük yüzeyler, `bouncy` yerine gelip biraz taşan şeyler (açılan yüzeyler, oturan seçim, Checkbox). Yeni süre/eğri uydurma.
+- Hareket yine bir durum değişimini anlatır: açılma, seçim, basma, ilerleme, gelme. Sürekli dönen/titreşen süs, konfeti yok.
+- Seçim göstergeleri `layoutId={useId()}` ile kayar ve gelirken yol boyunca esneyip (`scaleX`/`scaleY`) `bouncy` ile oturur (Segmented, Tabs, TabBar).
+- Basma geri bildirimi: normal kontroller CSS `:active` → `scale(.92–.97)`; cam düğmeler `useJelly` ile büyür (`1.06`), Switch topuzu uzar ve cama döner. JS'in transform yazdığı sırada (`data-jelly-live`) CSS `transform` geçişi kapalıdır.
+- Kayan bir gösterge (pill, balon) üstünden geçtiği etiketi örtmez: göstergeye `z-index: 0`, etikete `z-index: 1`.
+- Motion'un `layout` ile boyutu değişen bir kutunun içindeki metin `layout="position"` bir çocukta durmalı, yoksa animasyon boyunca ezilir.
 - CSS geçişlerinde `--nc-ease-spring` / `--nc-ease-out` kullan.
 - `prefers-reduced-motion`: CSS tarafı `base.css`'te kapatılır; Motion tarafını `NoirProvider` içindeki `MotionConfig reducedMotion="user"` halleder.
 
@@ -83,6 +97,7 @@ Kırılma ayarı componente göre: çubuklar `blur 3–5`, paneller `blur 10–1
 
 - Her kural `@layer noir { … }` içinde. Katmansız uygulama CSS'i her zaman kazanmalı.
 - Sınıf öneki `nc-`, değişken öneki `--nc-`. Varyantlar sınıfla değil **data attribute** ile: `data-tone`, `data-size`, `data-variant`, `data-side`, `data-compact`. Durum için ARIA kullan (`[aria-checked='true']`, `[aria-current='page']`, `[aria-selected='true']`).
+- Palet siyah-beyaz: koyu tema rgb(30,30,30) + beyaz, açık tema krem + siyah. Vurgu (`--nc-accent`) de monokrom; renkler (`green`, `red`…) yalnızca durum içindir.
 - Renkler yalnızca token. Ton gereken yerde componente `--nc-tone` ver (`vars({ '--nc-tone': 'var(--nc-cyan)' })`), CSS `var(--nc-tone)` okur.
 - Yeni token eklersen **iki tema bloğuna da** ekle. `--nc-accent` gibi başka tokena bakan tokenlar da her tema bloğunda tanımlanır, yoksa iç içe `data-theme` yanlış rengi miras alır.
 - Tailwind, CSS-in-JS, harici UI kütüphanesi yok. Paketin tek runtime bağımlılığı `motion`.
@@ -109,8 +124,13 @@ Kırılma ayarı componente göre: çubuklar `blur 3–5`, paneller `blur 10–1
 
 - Site metinleri Türkçe, sade: başlık, tek cümle açıklama, canlı örnek, kod. Pazarlama bölümü, gradyan başlık, emoji, sahte istatistik yok.
 - Cam demoları `Stage backdrop="lines" | "color" | "type"` ile renkli zemin üstünde gösterilir ki kırılma görünsün; diğerleri düz ızgara zeminde.
-- Sol üstteki marka: Camiro fontuyla (`src/assets/noirlang-font.ttf`) yeşil `NOIRLANG` + soluk `components`.
+- Sol üstteki marka: Camiro fontuyla (`src/assets/noirlang-font.ttf`) parlak `NOIRLANG` + soluk `components`.
+- Fontlar: gövde Geist, kod Geist Mono, başlıklar Cal Sans (`--nc-font-sans/-mono/-display`, site fontsource ile yükler).
 - Demo verisinde gerçek kişi bilgisi kullanma; uydurma isimler (Ada Lovelace, Deniz Kaya…) kullan.
+
+## Animasyonu doğrulamak
+
+Headless video bu ortamda saniyede birkaç kare verir, hareketi göstermez. Karelere bakmak için Playwright'ta `page.clock.install()` + `clock.pauseAt(…)`, sonra `clock.runFor(33)` ile adım adım ilerleyip her adımda ekran görüntüsü al. Motion opaklık/filtre/clip-path'i WAAPI ile oynatır ve sahte saati dinlemez: init script'te `delete Element.prototype.animate` yaparsan hepsi JS'e, yani sahte saate geçer.
 
 ## Bilinen sınırlar
 

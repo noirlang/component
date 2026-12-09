@@ -1,9 +1,9 @@
-import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { useCallback, useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useRefraction } from './glass/refraction'
+import { MorphPanel } from './internal/morph'
 import { cx, isBrowser, mergeRefs } from './internal/util'
-import { spring } from './motion'
 
 export type PopoverProps = {
   open: boolean
@@ -17,36 +17,30 @@ export type PopoverProps = {
 }
 
 /**
- * Floating glass panel anchored to an element. Rendered in a portal so no
- * `overflow: hidden` parent can clip it; opens upward when there is no room below.
+ * Floating glass panel anchored to an element. It grows out of the anchor's own shape and
+ * goes back into it. Rendered in a portal so no `overflow: hidden` parent can clip it;
+ * opens upward when there is no room below.
  */
 export function Popover({ open, onClose, anchor, align = 'start', children, className, panelRef }: PopoverProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState<{ style: CSSProperties; up: boolean } | null>(null)
   const close = useRef(onClose)
   close.current = onClose
   useRefraction(ref, { enabled: open, blur: 10, strength: 16, bezel: 14 })
 
-  useLayoutEffect(() => {
-    if (!open) return setPos(null)
-    const place = () => {
+  const place = useCallback(
+    (el: HTMLDivElement) => {
       const a = anchor.current
       if (!a) return
       const r = a.getBoundingClientRect()
-      const pw = ref.current?.offsetWidth ?? 220
-      const ph = ref.current?.offsetHeight ?? 240
-      const left = Math.max(8, Math.min(align === 'end' ? r.right - pw : r.left, innerWidth - pw - 8))
+      const pw = el.offsetWidth
+      const ph = el.offsetHeight
+      el.style.left = `${Math.max(8, Math.min(align === 'end' ? r.right - pw : r.left, innerWidth - pw - 8))}px`
       const up = r.bottom + ph + 8 > innerHeight && r.top > ph + 8
-      setPos({ up, style: up ? { left, bottom: innerHeight - r.top + 6 } : { left, top: r.bottom + 6 } })
-    }
-    place()
-    addEventListener('scroll', place, true)
-    addEventListener('resize', place)
-    return () => {
-      removeEventListener('scroll', place, true)
-      removeEventListener('resize', place)
-    }
-  }, [open, align, anchor])
+      el.style.top = up ? 'auto' : `${r.bottom + 6}px`
+      el.style.bottom = up ? `${innerHeight - r.top + 6}px` : 'auto'
+    },
+    [anchor, align],
+  )
 
   useEffect(() => {
     if (!open) return
@@ -68,21 +62,12 @@ export function Popover({ open, onClose, anchor, align = 'start', children, clas
   }, [open, anchor])
 
   if (!isBrowser) return null
-  const origin = `${pos?.up ? 'bottom' : 'top'} ${align === 'end' ? 'right' : 'left'}`
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div
-          ref={mergeRefs(ref, panelRef)}
-          className={cx('nc-glass-strong nc-popover', className)}
-          style={{ ...(pos?.style ?? { left: -9999, top: 0 }), transformOrigin: origin }}
-          initial={{ opacity: 0, scale: 0.94, y: pos?.up ? 6 : -6 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
-          transition={spring.smooth}
-        >
+        <MorphPanel key="popover" ref={mergeRefs(ref, panelRef)} className={cx('nc-glass-strong nc-popover', className)} source={() => anchor.current} place={place}>
           {children}
-        </motion.div>
+        </MorphPanel>
       )}
     </AnimatePresence>,
     document.body,

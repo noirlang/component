@@ -47,11 +47,11 @@ export function Tooltip({ content, children, delay = 350 }: { content: ReactNode
                 id={id}
                 role="tooltip"
                 className="nc-glass-strong nc-tooltip"
-                style={style}
-                initial={{ opacity: 0, scale: 0.92, y: below ? -4 : 4 }}
+                initial={{ opacity: 0, scale: 0.5, y: below ? -6 : 6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.1 } }}
-                transition={spring.snappy}
+                exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.1 } }}
+                transition={{ ...spring.bouncy, opacity: { duration: 0.12 } }}
+                style={{ ...style, transformOrigin: below ? 'top center' : 'bottom center' }}
               >
                 {content}
               </motion.div>

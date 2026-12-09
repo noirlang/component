@@ -1,9 +1,15 @@
 import { motion } from 'motion/react'
 import { useRef, useState, type ComponentType } from 'react'
 import {
+  Accordion,
+  Counter,
+  ActionButton,
   Avatar,
   AvatarStack,
   Button,
+  ButtonGroup,
+  ButtonGroupItem,
+  ButtonGroupSeparator,
   Card,
   Checkbox,
   CommandPalette,
@@ -23,7 +29,9 @@ import {
   ProgressRing,
   Row,
   Segmented,
+  Select,
   Sheet,
+  SlideToConfirm,
   Skeleton,
   SkeletonText,
   Slider,
@@ -46,6 +54,138 @@ export const groups = groupMeta.map((g) => ({ ...g, icon: groupIcons[g.id] }))
 export type { Group }
 
 export type Doc = DocMeta & { Demo: ComponentType; code: string }
+
+const wait = (ms: number, fail = false) => new Promise<void>((ok, no) => setTimeout(() => (fail ? no(new Error('fail')) : ok()), ms))
+
+function ActionButtonDemo() {
+  const [fail, setFail] = useState(false)
+  return (
+    <Stage backdrop="color">
+      <div className="stack center-items">
+        <div className="row">
+          <ActionButton onAction={() => wait(1400, fail)} pendingLabel="Yayımlanıyor…" successLabel="Yayımlandı" errorLabel="Olmadı, tekrar dene">
+            Yayımla
+          </ActionButton>
+          <ActionButton tone="glass" onAction={() => wait(1400, fail)} pendingLabel="Gönderiliyor…" successLabel="Gönderildi" errorLabel="Gönderilemedi">
+            Davet gönder
+          </ActionButton>
+        </div>
+        <Switch checked={fail} onChange={setFail}>
+          Hata ile bitsin
+        </Switch>
+      </div>
+    </Stage>
+  )
+}
+
+const aligns = [
+  ['left', 'Sola', 'M4 6h16M4 12h10M4 18h14'],
+  ['center', 'Ortaya', 'M4 6h16M7 12h10M5 18h14'],
+  ['right', 'Sağa', 'M4 6h16M10 12h10M6 18h14'],
+]
+
+function ButtonGroupDemo() {
+  const [align, setAlign] = useState('left')
+  return (
+    <Stage backdrop="lines">
+      <div className="stack center-items">
+        <ButtonGroup label="Hizalama" glass>
+          {aligns.map(([v, name, d]) => (
+            <ButtonGroupItem key={v} reveal={name} aria-pressed={align === v} onClick={() => setAlign(v)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d={d} />
+              </svg>
+            </ButtonGroupItem>
+          ))}
+          <ButtonGroupSeparator />
+          <ButtonGroupItem reveal="Paylaş" onClick={() => toast('Bağlantı kopyalandı')}>
+            <Ico.Share size={18} />
+          </ButtonGroupItem>
+        </ButtonGroup>
+        <ButtonGroup label="Sayfa">
+          <ButtonGroupItem>Önceki</ButtonGroupItem>
+          <ButtonGroupItem>Sonraki</ButtonGroupItem>
+        </ButtonGroup>
+      </div>
+    </Stage>
+  )
+}
+
+const cities = ['Ankara', 'Antalya', 'Bursa', 'Eskişehir', 'İstanbul', 'İzmir', 'Mardin', 'Trabzon']
+
+function SelectDemo() {
+  const [city, setCity] = useState<string | null>(null)
+  const [role, setRole] = useState('editor')
+  return (
+    <Stage>
+      <div className="stack form">
+        <Field label="Şehir">
+          <Select label="Şehir" placeholder="Seçin" value={city} onChange={setCity} options={cities.map((c) => ({ value: c, label: c }))} />
+        </Field>
+        <Field label="Rol" hint="Sahip rolü yalnızca bir kişide olabilir.">
+          <Select
+            label="Rol"
+            value={role}
+            onChange={setRole}
+            options={[
+              { value: 'viewer', label: 'İzleyici' },
+              { value: 'editor', label: 'Düzenleyici' },
+              { value: 'owner', label: 'Sahip', disabled: true },
+            ]}
+          />
+        </Field>
+      </div>
+    </Stage>
+  )
+}
+
+function SlideDemo() {
+  return (
+    <Stage backdrop="color">
+      <div className="narrow">
+        <SlideToConfirm onConfirm={() => wait(1200)} pendingLabel="Siliniyor…" successLabel="Proje silindi" resetAfter={2500}>
+          Silmek için kaydırın
+        </SlideToConfirm>
+      </div>
+    </Stage>
+  )
+}
+
+function CounterDemo() {
+  const [n, setN] = useState(1284)
+  return (
+    <Stage>
+      <div className="stack center-items">
+        <Counter value={n} className="counter-big" />
+        <div className="row">
+          <Button onClick={() => setN((v) => Math.max(0, v - 1))}>−1</Button>
+          <Button onClick={() => setN((v) => v + 1)}>+1</Button>
+          <Button tone="primary" onClick={() => setN(Math.round(Math.random() * 99999))}>
+            Rastgele
+          </Button>
+        </div>
+      </div>
+    </Stage>
+  )
+}
+
+function AccordionDemo() {
+  return (
+    <Stage>
+      <div className="wide">
+        <Accordion
+          defaultValue={['ship']}
+          items={[
+            { value: 'ship', title: 'Kargo ne zaman çıkar?', content: 'Hafta içi saat 15.00’e kadar verilen siparişler aynı gün çıkar.' },
+            { value: 'return', title: 'İade nasıl yapılır?', content: 'Siparişler sayfasından iade kodu alın; kargo ücretsizdir.' },
+            { value: 'pay', title: 'Hangi ödeme yolları var?', content: 'Kart, havale ve kapıda ödeme.' },
+            { value: 'gift', title: 'Hediye paketi', content: 'Şu an yok.', disabled: true },
+          ]}
+        />
+      </div>
+    </Stage>
+  )
+}
 
 /* ---------- Cam ---------- */
 
@@ -146,7 +286,7 @@ function FieldDemo() {
     <Stage>
       <div className="stack form">
         <Field label="Ad">
-          <Input placeholder="Ada Lovelace" />
+          <Input placeholder="Ada Lovelace" clearable clearLabel="Temizle" />
         </Field>
         <Field label="E-posta" hint="Yalnızca bildirimler için." error={bad ? 'Geçerli bir adres girin.' : undefined}>
           <Input type="email" value={mail} onChange={(e) => setMail(e.target.value)} />
@@ -215,19 +355,33 @@ function SliderDemo() {
 
 function SegmentedDemo() {
   const [v, setV] = useState('week')
+  const [look, setLook] = useState<'tile' | 'lens'>('lens')
   return (
-    <Stage>
-      <Segmented
-        label="Aralık"
-        value={v}
-        onChange={setV}
-        options={[
-          { value: 'day', label: 'Gün' },
-          { value: 'week', label: 'Hafta' },
-          { value: 'month', label: 'Ay' },
-          { value: 'year', label: 'Yıl' },
-        ]}
-      />
+    <Stage backdrop={look === 'lens' ? 'color' : 'plain'}>
+      <div className="stack center-items">
+        <Segmented
+          label="Görünüm"
+          size="sm"
+          value={look}
+          onChange={setLook}
+          options={[
+            { value: 'tile', label: 'Karo' },
+            { value: 'lens', label: 'Mercek' },
+          ]}
+        />
+        <Segmented
+          label="Aralık"
+          lens={look === 'lens'}
+          value={v}
+          onChange={setV}
+          options={[
+            { value: 'day', label: 'Gün' },
+            { value: 'week', label: 'Hafta' },
+            { value: 'month', label: 'Ay' },
+            { value: 'year', label: 'Yıl' },
+          ]}
+        />
+      </div>
     </Stage>
   )
 }
@@ -450,6 +604,7 @@ function ToastDemo() {
         <Button onClick={() => toast('Değişiklikler kaydedildi')}>Başarılı</Button>
         <Button onClick={() => toast({ title: 'Ada sizi andı', body: '“Taslak hazır, bakabilir misin?”', tone: 'info' })}>Bilgi</Button>
         <Button onClick={() => toast.error('Yüklenemedi', 'Dosya 10 MB sınırını aşıyor.')}>Hata</Button>
+        <Button onClick={() => toast.promise(wait(1600), { loading: 'Yükleniyor…', success: 'Yüklendi', error: 'Yüklenemedi' })}>Bekleyen</Button>
       </div>
     </Stage>
   )
@@ -661,16 +816,39 @@ useRefraction(ref, { blur: 6, strength: 22 })`,
 <Button tone="glass">Cam</Button>
 <Button busy={saving}>Gönder</Button>`,
   },
+  'action-button': {
+    Demo: ActionButtonDemo,
+    code: `<ActionButton onAction={publish} pendingLabel="Yayımlanıyor…" successLabel="Yayımlandı">
+  Yayımla
+</ActionButton>`,
+  },
   'icon-button': {
     Demo: IconButtonDemo,
     code: `<IconButton label="Düzenle"><PencilIcon /></IconButton>
 <IconButton label="Bildirimler" tone="glass" size="lg"><BellIcon /></IconButton>`,
+  },
+  'button-group': {
+    Demo: ButtonGroupDemo,
+    code: `<ButtonGroup label="Hizalama" glass>
+  <ButtonGroupItem reveal="Sola" aria-pressed={a === 'left'} onClick={…}><LeftIcon /></ButtonGroupItem>
+  <ButtonGroupSeparator />
+  <ButtonGroupItem reveal="Paylaş"><ShareIcon /></ButtonGroupItem>
+</ButtonGroup>`,
   },
   'field': {
     Demo: FieldDemo,
     code: `<Field label="E-posta" hint="Yalnızca bildirimler için." error={err}>
   <Input type="email" value={mail} onChange={…} />
 </Field>`,
+  },
+  'select': {
+    Demo: SelectDemo,
+    code: `<Select
+  label="Şehir"
+  value={city}
+  onChange={setCity}
+  options={[{ value: 'izmir', label: 'İzmir' }, { value: 'mardin', label: 'Mardin' }]}
+/>`,
   },
   'checkbox': {
     Demo: CheckboxDemo,
@@ -684,6 +862,12 @@ useRefraction(ref, { blur: 6, strength: 22 })`,
     Demo: SliderDemo,
     code: `<Slider label="Parlaklık" value={v} onChange={setV} />`,
   },
+  'slide-to-confirm': {
+    Demo: SlideDemo,
+    code: `<SlideToConfirm onConfirm={removeProject} successLabel="Proje silindi">
+  Silmek için kaydırın
+</SlideToConfirm>`,
+  },
   'segmented': {
     Demo: SegmentedDemo,
     code: `<Segmented
@@ -691,6 +875,7 @@ useRefraction(ref, { blur: 6, strength: 22 })`,
   value={range}
   onChange={setRange}
   options={[{ value: 'day', label: 'Gün' }, { value: 'week', label: 'Hafta' }]}
+  lens // isteğe bağlı: seçim cam bir mercek olur
 />`,
   },
   'pill': {
@@ -765,6 +950,7 @@ useRefraction(ref, { blur: 6, strength: 22 })`,
 
 toast('Kaydedildi')
 toast.error('Yüklenemedi', 'Dosya çok büyük.')
+toast.promise(upload(), { loading: 'Yükleniyor…', success: 'Yüklendi', error: 'Yüklenemedi' })
 toast({ title: 'Silindi', action: { label: 'Geri al', onClick: undo } })`,
   },
   'tabbar': {
@@ -831,6 +1017,18 @@ toast({ title: 'Silindi', action: { label: 'Geri al', onClick: undo } })`,
     code: `<Progress value={0.4} label="Yükleme" />
 <Progress label="Hazırlanıyor" />
 <ProgressRing value={0.4} label="Yükleme" />`,
+  },
+  'counter': {
+    Demo: CounterDemo,
+    code: `<Counter value={followers} />
+<Counter value={price} format={(n) => n.toFixed(2) + ' ₺'} />`,
+  },
+  'accordion': {
+    Demo: AccordionDemo,
+    code: `<Accordion
+  defaultValue={['ship']}
+  items={[{ value: 'ship', title: 'Kargo ne zaman çıkar?', content: '…' }]}
+/>`,
   },
 }
 

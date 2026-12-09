@@ -1,12 +1,13 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Button, IconButton } from './Button'
 import { useRefraction } from './glass/refraction'
 import { IconX } from './icons'
 import { useModal } from './internal/modal'
+import { MorphPanel, recentTrigger, trackTriggers } from './internal/morph'
 import { isBrowser } from './internal/util'
-import { fade, spring } from './motion'
+import { fade } from './motion'
 
 export type DialogProps = {
   open: boolean
@@ -23,14 +24,22 @@ export function Dialog({ open, onClose, title, description, children, footer, si
   const panel = useModal<HTMLDivElement>(open, onClose)
   useRefraction(panel, { enabled: open, blur: 14, strength: 26, bezel: 22 })
   const id = useId()
+  // Like an iOS app opening: the panel grows out of the button that opened it and goes back into it.
+  useEffect(trackTriggers, [])
+  const source = useRef<Element | null>(null)
+  const was = useRef(false)
+  if (isBrowser && open && !was.current) source.current = recentTrigger()
+  was.current = open
   if (!isBrowser) return null
   return createPortal(
     <AnimatePresence>
       {open && (
         <div className="nc-overlay" data-place="center">
           <motion.div className="nc-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade} onClick={onClose} />
-          <motion.div
+          <MorphPanel
             ref={panel}
+            source={() => source.current}
+            large
             role="dialog"
             aria-modal
             aria-labelledby={`${id}-t`}
@@ -38,10 +47,6 @@ export function Dialog({ open, onClose, title, description, children, footer, si
             tabIndex={-1}
             className="nc-glass-strong nc-dialog"
             data-size={size}
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.97, transition: fade }}
-            transition={spring.soft}
           >
             <header className="nc-dialog-head">
               <div>
@@ -60,7 +65,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
             </header>
             {children && <div className="nc-dialog-body">{children}</div>}
             {footer && <footer className="nc-dialog-foot">{footer}</footer>}
-          </motion.div>
+          </MorphPanel>
         </div>
       )}
     </AnimatePresence>,

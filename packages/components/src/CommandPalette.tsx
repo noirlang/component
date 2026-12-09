@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useRefraction } from './glass/refraction'
 import { IconSearch } from './icons'
 import { useModal } from './internal/modal'
+import { MorphPanel, recentTrigger, trackTriggers } from './internal/morph'
 import { isBrowser } from './internal/util'
 import { fade, spring } from './motion'
 
@@ -28,6 +29,12 @@ export function CommandPalette({ open, onClose, commands, placeholder = 'Searchâ
   const [active, setActive] = useState(0)
   const list = useRef<HTMLUListElement>(null)
   const id = useId()
+  // Opened from a search button, the palette grows out of it; from a shortcut it drops in.
+  useEffect(trackTriggers, [])
+  const source = useRef<Element | null>(null)
+  const was = useRef(false)
+  if (isBrowser && open && !was.current) source.current = recentTrigger()
+  was.current = open
 
   useEffect(() => {
     if (open) {
@@ -62,16 +69,15 @@ export function CommandPalette({ open, onClose, commands, placeholder = 'Searchâ
       {open && (
         <div className="nc-overlay" data-place="top">
           <motion.div className="nc-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade} onClick={onClose} />
-          <motion.div
+          <MorphPanel
             ref={panel}
+            source={() => source.current}
+            fallback="drop"
+            large
             role="dialog"
             aria-modal
             aria-label={placeholder}
             className="nc-glass-strong nc-palette"
-            initial={{ opacity: 0, y: -12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98, transition: fade }}
-            transition={spring.smooth}
           >
             <div className="nc-palette-search">
               <IconSearch size={17} />
@@ -107,7 +113,7 @@ export function CommandPalette({ open, onClose, commands, placeholder = 'Searchâ
                 return (
                   <li key={c.id} role="presentation">
                     {head && <p className="nc-palette-group">{c.group}</p>}
-                    <div id={`${id}-${c.id}`} role="option" aria-selected={i === active} data-i={i} className="nc-palette-item" onPointerMove={() => setActive(i)} onClick={() => run(c)}>
+                    <div id={`${id}-${c.id}`} role="option" aria-selected={i === active} data-i={i} className="nc-palette-item" style={{ '--i': Math.min(i, 12) } as CSSProperties} onPointerMove={() => setActive(i)} onClick={() => run(c)}>
                       {i === active && <motion.span layoutId={`${id}-hl`} className="nc-palette-hl" transition={spring.snappy} />}
                       {c.icon && <span className="nc-palette-icon">{c.icon}</span>}
                       <span className="nc-grow">{c.label}</span>
@@ -117,7 +123,7 @@ export function CommandPalette({ open, onClose, commands, placeholder = 'Searchâ
                 )
               })}
             </ul>
-          </motion.div>
+          </MorphPanel>
         </div>
       )}
     </AnimatePresence>,
