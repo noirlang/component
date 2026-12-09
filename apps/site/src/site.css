@@ -7,12 +7,12 @@
 html {
   background: var(--nc-bg);
   color: var(--nc-fg);
-  font-family: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--nc-font-sans);
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  font-variation-settings: 'opsz' 14;
+  font-feature-settings: 'ss01', 'cv11';
   scroll-padding-top: 88px;
 }
 body {
@@ -25,8 +25,10 @@ h2,
 h3 {
   margin: 0;
   color: var(--nc-bright);
-  font-variation-settings: 'opsz' 96, 'wdth' 85;
-  letter-spacing: -0.02em;
+  font-family: var(--nc-font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
   text-wrap: balance;
 }
 p {
@@ -232,6 +234,19 @@ p {
 .doc {
   margin-top: 36px;
   scroll-margin-top: 88px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .doc {
+    transition:
+      opacity 0.5s var(--nc-ease-out),
+      translate 0.7s var(--nc-ease-spring),
+      filter 0.5s var(--nc-ease-out);
+  }
+  .doc:not([data-seen]) {
+    opacity: 0;
+    translate: 0 28px;
+    filter: blur(6px);
+  }
 }
 .doc h3 {
   font-size: 21px;
@@ -527,3 +542,12 @@ p {
     padding: 6px 9px;
   }
 }
+.center-items {
+  justify-items: center;
+}
+.counter-big {
+  font-family: var(--nc-font-display);
+  font-size: 56px;
+  color: var(--nc-bright);
+}
+

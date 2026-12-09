@@ -22,6 +22,21 @@ const jump = (id: string) => {
 /** Section currently under the reading line, for the sidebar and tab bar. */
 function useActiveSection() {
   const [active, setActive] = useState(docs[0].id)
+  // Sections rise into place the first time they scroll into view.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          if (e.isIntersecting) {
+            ;(e.target as HTMLElement).dataset.seen = ''
+            io.unobserve(e.target)
+          }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    )
+    document.querySelectorAll('.doc').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => {
@@ -99,7 +114,7 @@ export function App() {
           }
           trailing={
             <>
-              <Pill className="hide-sm">v0.1</Pill>
+              <Pill className="hide-sm">v0.2</Pill>
               <button type="button" className="search-btn" onClick={() => setPalette(true)}>
                 <Search size={15} />
                 <span className="hide-sm">Ara</span>

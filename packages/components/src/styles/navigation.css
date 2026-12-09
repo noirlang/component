@@ -33,19 +33,39 @@
   .nc-tabbar-item[aria-current='page'] {
     color: var(--nc-accent);
   }
+  .nc-tabbar[data-drag] .nc-tabbar-item[data-preview] {
+    color: var(--nc-accent);
+  }
+  .nc-tabbar[data-drag] .nc-tabbar-item[aria-current='page']:not([data-preview]) {
+    color: var(--nc-dim);
+  }
   .nc-tabbar-pill {
     position: absolute;
+    z-index: 0;
     inset: 0;
     border-radius: inherit;
     background: color-mix(in oklab, var(--nc-bright) 11%, transparent);
     box-shadow: inset 0 1px 0 color-mix(in oklab, var(--nc-glass-hi) 60%, transparent);
+    transition:
+      scale 0.35s var(--nc-ease-spring),
+      background-color 0.2s;
+  }
+  /* Dragged along the bar (TabBar.tsx), the bubble lifts and brightens. */
+  .nc-tabbar {
+    touch-action: pan-y;
+  }
+  .nc-tabbar[data-drag] .nc-tabbar-pill {
+    scale: 1.1;
+    background: color-mix(in oklab, var(--nc-bright) 17%, transparent);
   }
   .nc-tabbar-icon {
     position: relative;
+    z-index: 1;
     display: inline-grid;
   }
   .nc-tabbar-label {
     position: relative;
+    z-index: 1;
     display: block;
     overflow: hidden;
     font-size: 11px;
@@ -75,6 +95,9 @@
     gap: 6px;
   }
   .nc-toolbar-title {
+    font-family: var(--nc-font-display);
+    font-synthesis: none;
+    letter-spacing: 0.005em;
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -205,5 +228,9 @@
     text-align: center;
     font-size: 14px;
     color: var(--nc-dim);
+  }
+  .nc-tabs {
+    position: relative;
+    overflow-x: clip;
   }
 }

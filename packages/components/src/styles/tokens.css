@@ -1,73 +1,87 @@
 /*
- * Palette from megaron: "night" (dark, default) and "paper" (light).
+ * Monochrome palette: "ink" (dark, default, rgb 30 30 30 with white) and "paper"
+ * (light, cream with black). Colours are only for status (green = done, red = danger…).
  * Override any token unlayered, e.g. :root { --nc-accent: var(--nc-cyan) }.
  * A [data-theme] attribute on any element re-themes that subtree.
  */
 @layer noir {
   :root,
   [data-theme='dark'] {
-    --nc-bg: #1a1b26;
-    --nc-sunk: #13141c;
-    --nc-raised: #24283b;
-    --nc-surface: #1f2130;
-    --nc-fg: #a9b1d6;
-    --nc-bright: #c0caf5;
-    --nc-dim: #7f88b3;
-    --nc-muted: #414868;
-    --nc-line: #2c3048;
-    --nc-green: #9ece6a;
-    --nc-cyan: #7dcfff;
-    --nc-red: #f7768e;
-    --nc-magenta: #bb9af7;
-    --nc-orange: #ff9e64;
-    --nc-yellow: #e0af68;
-    --nc-accent: var(--nc-green);
-    --nc-on-accent: #13141c;
-    --nc-focus: var(--nc-cyan);
-    --nc-scrim: rgb(11 12 18 / 0.55);
-    --nc-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -12px rgb(0 0 0 / 0.6);
+    --nc-bg: #1e1e1e;
+    --nc-sunk: #171717;
+    --nc-raised: #2c2c2c;
+    --nc-surface: #232323;
+    --nc-fg: #d4d4d4;
+    --nc-bright: #ffffff;
+    --nc-dim: #8f8f8f;
+    --nc-muted: #474747;
+    --nc-line: #303030;
+    --nc-green: #30d158;
+    --nc-cyan: #64d2ff;
+    --nc-red: #ff453a;
+    --nc-magenta: #bf5af2;
+    --nc-orange: #ff9f0a;
+    --nc-yellow: #ffd60a;
+    --nc-accent: #f5f5f5;
+    --nc-on-accent: #1e1e1e;
+    --nc-thumb: #ffffff;
+    --nc-thumb-on: #1e1e1e;
+    --nc-focus: rgb(255 255 255 / 0.75);
+    --nc-scrim: rgb(0 0 0 / 0.5);
+    --nc-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -12px rgb(0 0 0 / 0.65);
 
-    --nc-glass-bg: rgb(26 27 38 / 0.55);
-    --nc-glass-strong: rgb(19 20 28 / 0.74);
-    --nc-glass-clear: rgb(26 27 38 / 0.14);
-    --nc-glass-border: rgb(192 202 245 / 0.14);
+    --nc-glass-bg: rgb(30 30 30 / 0.55);
+    --nc-glass-strong: rgb(24 24 24 / 0.76);
+    --nc-glass-clear: rgb(30 30 30 / 0.14);
+    --nc-glass-border: rgb(255 255 255 / 0.12);
     --nc-glass-hi: rgb(255 255 255 / 0.16);
-    --nc-glass-edge: rgb(0 0 0 / 0.45);
-    --nc-glass-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.75);
+    --nc-glass-edge: rgb(0 0 0 / 0.5);
+    --nc-glass-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8);
     --nc-ambient: 0.3;
+    /* Ambient glow colours: soft greys, so the page stays black and white. */
+    --nc-ambient-1: #7a7a7a;
+    --nc-ambient-2: #5c5c5c;
+    --nc-ambient-3: #8c8c8c;
+    --nc-ambient-4: #4d4d4d;
     color-scheme: dark;
   }
 
   [data-theme='light'] {
-    --nc-bg: #fffcf0;
-    --nc-sunk: #f2f0e5;
-    --nc-raised: #e6e4d9;
-    --nc-surface: #fbf8ec;
-    --nc-fg: #282726;
-    --nc-bright: #100f0f;
-    --nc-dim: #6f6e69;
-    --nc-muted: #cecdc3;
-    --nc-line: #dad8ce;
-    --nc-green: #536607;
-    --nc-cyan: #24837b;
-    --nc-red: #af3029;
-    --nc-magenta: #a02f6f;
-    --nc-orange: #bc5215;
-    --nc-yellow: #ad8301;
-    --nc-accent: var(--nc-green);
-    --nc-on-accent: #fffcf0;
-    --nc-focus: var(--nc-cyan);
-    --nc-scrim: rgb(16 15 15 / 0.22);
-    --nc-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 12px 28px -14px rgb(16 15 15 / 0.25);
+    --nc-bg: #f4efe6;
+    --nc-sunk: #ebe5d9;
+    --nc-raised: #e2dccf;
+    --nc-surface: #f8f4ec;
+    --nc-fg: #2a2723;
+    --nc-bright: #0f0e0c;
+    --nc-dim: #69645b;
+    --nc-muted: #cbc4b6;
+    --nc-line: #ddd6c8;
+    --nc-green: #248a3d;
+    --nc-cyan: #0071a4;
+    --nc-red: #d70015;
+    --nc-magenta: #8944ab;
+    --nc-orange: #c93400;
+    --nc-yellow: #a05a00;
+    --nc-accent: #141311;
+    --nc-on-accent: #f4efe6;
+    --nc-thumb: #ffffff;
+    --nc-thumb-on: #f8f4ec;
+    --nc-focus: rgb(15 14 12 / 0.7);
+    --nc-scrim: rgb(15 14 12 / 0.22);
+    --nc-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 12px 28px -14px rgb(15 14 12 / 0.25);
 
-    --nc-glass-bg: rgb(255 252 240 / 0.58);
-    --nc-glass-strong: rgb(255 252 240 / 0.8);
-    --nc-glass-clear: rgb(255 252 240 / 0.16);
+    --nc-glass-bg: rgb(248 244 236 / 0.58);
+    --nc-glass-strong: rgb(248 244 236 / 0.82);
+    --nc-glass-clear: rgb(248 244 236 / 0.16);
     --nc-glass-border: rgb(255 255 255 / 0.7);
     --nc-glass-hi: rgb(255 255 255 / 0.9);
-    --nc-glass-edge: rgb(16 15 15 / 0.1);
-    --nc-glass-shadow: 0 18px 40px -20px rgb(16 15 15 / 0.35);
+    --nc-glass-edge: rgb(15 14 12 / 0.1);
+    --nc-glass-shadow: 0 18px 40px -20px rgb(15 14 12 / 0.35);
     --nc-ambient: 0.28;
+    --nc-ambient-1: #d8c9ad;
+    --nc-ambient-2: #c7bba6;
+    --nc-ambient-3: #e6d6b8;
+    --nc-ambient-4: #bdb09a;
     color-scheme: light;
   }
 
@@ -77,7 +91,9 @@
     --nc-r-lg: 16px;
     --nc-r-xl: 22px;
     --nc-r-2xl: 28px;
-    --nc-font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --nc-font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --nc-font-display: 'Cal Sans', 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+    --nc-font-mono: 'Geist Mono Variable', 'Geist Mono', 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
     --nc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --nc-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   }

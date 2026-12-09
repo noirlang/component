@@ -47,6 +47,14 @@
   :is(.nc-glass, .nc-glass-strong)[data-interactive]:hover::before {
     opacity: 0.6;
   }
+  /* Pressed (internal/jelly.ts): the glass lights up under the finger. */
+  :is(.nc-glass, .nc-glass-strong)[data-interactive][data-pressed]::before {
+    opacity: 1;
+    background:
+      radial-gradient(90px circle at var(--nc-mx, 50%) var(--nc-my, 50%), var(--nc-glass-hi), transparent 72%),
+      linear-gradient(135deg, var(--nc-glass-hi) 0%, transparent 38%);
+    transition-duration: 0.08s;
+  }
 
   @media (prefers-reduced-transparency: reduce) {
     .nc-glass,

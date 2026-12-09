@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cx } from './internal/util'
 import { spring } from './motion'
 
@@ -24,6 +24,13 @@ export function Tabs<T extends string>({ items, value, defaultValue, onChange, l
     refs.current[k]?.focus()
   }
   const active = items.find((t) => t.value === current)
+  // Which way the content slides: towards the side of the newly picked tab.
+  const index = items.findIndex((t) => t.value === current)
+  const prev = useRef(index)
+  const dir = index === prev.current ? 0 : index > prev.current ? 1 : -1
+  useEffect(() => {
+    prev.current = index
+  }, [index])
   return (
     <div className={cx('nc-tabs', className)}>
       <div role="tablist" aria-label={label} className="nc-tablist">
@@ -46,12 +53,12 @@ export function Tabs<T extends string>({ items, value, defaultValue, onChange, l
               onKeyDown={(e) => onKey(e, i)}
             >
               {t.label}
-              {on && <motion.span layoutId={id} className="nc-tab-line" transition={spring.smooth} />}
+              {on && <motion.span layoutId={id} className="nc-tab-line" initial={{ scaleX: 1.35 }} animate={{ scaleX: 1 }} transition={{ ...spring.smooth, scaleX: spring.bouncy }} />}
             </button>
           )
         })}
       </div>
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false} custom={dir}>
         <motion.div
           key={current}
           id={`${id}-p`}
@@ -59,10 +66,16 @@ export function Tabs<T extends string>({ items, value, defaultValue, onChange, l
           aria-labelledby={`${id}-t-${current}`}
           tabIndex={0}
           className="nc-tabpanel"
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}
-          transition={spring.smooth}
+          custom={dir}
+          variants={{
+            enter: (d: number) => ({ opacity: 0, x: d * 28, filter: 'blur(4px)' }),
+            center: { opacity: 1, x: 0, filter: 'blur(0px)' },
+            leave: (d: number) => ({ opacity: 0, x: d * -28, filter: 'blur(4px)', transition: { duration: 0.16 } }),
+          }}
+          initial="enter"
+          animate="center"
+          exit="leave"
+          transition={{ ...spring.smooth, opacity: { duration: 0.2 } }}
         >
           {active?.content}
         </motion.div>

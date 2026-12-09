@@ -51,6 +51,9 @@
   }
   .nc-dialog-title,
   .nc-sheet-title {
+    font-family: var(--nc-font-display);
+    font-synthesis: none;
+    letter-spacing: 0.005em;
     margin: 0;
     font-size: 18px;
     font-weight: 650;
@@ -164,10 +167,25 @@
     text-align: left;
     transition: background-color 0.12s;
   }
-  .nc-menu-item:hover,
   .nc-menu-item:focus-visible {
     outline: none;
+  }
+  /* The gliding highlight (Menu.tsx, Select.tsx): one element that springs from row to row. */
+  .nc-menu-item,
+  .nc-select-option {
+    position: relative;
+    isolation: isolate;
+  }
+  .nc-menu-hl,
+  .nc-select-hl {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
     background: color-mix(in oklab, var(--nc-bright) 9%, transparent);
+  }
+  .nc-menu-item[data-danger] .nc-menu-hl {
+    background: color-mix(in oklab, var(--nc-red) 14%, transparent);
   }
   .nc-menu-item[data-danger] {
     color: var(--nc-red);
@@ -241,6 +259,28 @@
     top: 16px;
     flex-direction: column-reverse;
   }
+  /* Stacked: every toast in one grid cell, the newest in front (see Toast.tsx). Hover or focus opens the stack. */
+  .nc-toaster[data-stacked] {
+    display: grid;
+    grid-template-columns: minmax(0, 380px);
+    justify-content: end;
+  }
+  .nc-toaster[data-stacked]:is([data-position='bottom'], [data-position='top']) {
+    justify-content: center;
+  }
+  .nc-toaster[data-stacked] > .nc-toast {
+    grid-area: 1 / 1;
+    align-self: end;
+  }
+  .nc-toaster[data-stacked][data-position='top'] > .nc-toast {
+    align-self: start;
+  }
+  .nc-toast > * {
+    transition: opacity 0.2s;
+  }
+  .nc-toast[data-behind] > * {
+    opacity: 0;
+  }
   .nc-toast {
     display: flex;
     align-items: flex-start;
@@ -287,5 +327,58 @@
   }
   .nc-toast-action:hover {
     background: color-mix(in oklab, var(--nc-bright) 16%, transparent);
+  }
+
+  /* Select list */
+  .nc-select-pop {
+    padding: 5px;
+  }
+  .nc-select-list {
+    display: grid;
+    max-height: min(320px, 60vh);
+    overflow-y: auto;
+    outline: none;
+  }
+  .nc-select-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 14px;
+    color: var(--nc-bright);
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .nc-select-option[aria-selected='true'] {
+    font-weight: 600;
+  }
+  .nc-select-option[aria-disabled] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .nc-select-check {
+    color: var(--nc-accent);
+  }
+
+  /* Toast icon swap (loading → success) */
+  .nc-toast-mark {
+    grid-area: 1 / 1;
+    display: inline-grid;
+  }
+
+  /* Rows of a freshly opened menu or palette arrive one after another. --i is the row index. */
+  @keyframes nc-row-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+      filter: blur(3px);
+    }
+  }
+  .nc-menu-item,
+  .nc-palette-item {
+    animation: nc-row-in 0.42s var(--nc-ease-out) both;
+    animation-delay: calc(var(--i, 0) * 28ms + 40ms);
   }
 }

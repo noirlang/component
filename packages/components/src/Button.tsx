@@ -1,6 +1,7 @@
 import { forwardRef, useRef, type ButtonHTMLAttributes } from 'react'
 import { trackSheen } from './Glass'
 import { useRefraction } from './glass/refraction'
+import { useJelly } from './internal/jelly'
 import { Spinner } from './Spinner'
 import { cx, mergeRefs } from './internal/util'
 
@@ -11,6 +12,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const ref = useRef<HTMLButtonElement>(null)
   const glass = tone === 'glass'
   useRefraction(ref, { enabled: glass, bezel: 12, strength: 14, blur: 4 })
+  useJelly(ref, glass && !disabled && !busy)
   return (
     <button
       ref={mergeRefs(ref, fwd)}
@@ -40,6 +42,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   const ref = useRef<HTMLButtonElement>(null)
   const glass = tone === 'glass'
   useRefraction(ref, { enabled: glass, bezel: 10, strength: 10, blur: 4 })
+  useJelly(ref, glass && !rest.disabled)
   return (
     <button
       ref={mergeRefs(ref, fwd)}
